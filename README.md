@@ -11,7 +11,7 @@ same job in one file.
 
 ## What it does
 
-After a turn in which Claude used `Edit`, `Write` or `NotebookEdit`, the mod asks a fork of the session one question: is this work materially more complex than the request needs? The fork is the session's own model with the whole conversation and no tools, so it knows what you asked for and what was built.
+After a turn in which Claude used `Edit`, `Write` or `NotebookEdit`, or ran a `Bash` command that Claude Code did not judge read-only, the mod asks a fork of the session one question: is this work materially more complex than the request needs? The fork is the session's own model with the whole conversation and no tools, so it knows what you asked for and what was built.
 
 The reviewer looks for, in order:
 
@@ -59,7 +59,7 @@ To turn it off: `claude plugin disable you-could-simplify@you-could-simplify`.
 
 - Each turn that changes files pays for one extra request, which reads the conversation from the prompt cache.
 - It speaks when a turn ends, not while Claude is mid-build and not at plan approval.
-- Files written only through `Bash` do not trigger a review.
+- Any `Bash` command that is not read-only counts as a possible change, so a turn that only ran tests or made a commit is reviewed too. The reviewer should answer with silence there, but the request is still paid for.
 - Headless runs (`claude -p`, the SDK) are skipped, since nobody would see the note.
 - The reviewer is the same model judging its own work.
 

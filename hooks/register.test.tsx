@@ -35,7 +35,11 @@ const engine = (on: On, reply: string) => {
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('turn.start', (_, e) => ({ turnId: e.turnId }))
   on('turn.complete', (_, e) => ({ text: e.answer }))
-  on('tool.call', () => ({ result: {} }))
+  on('tool.call', (_, e) =>
+    e.tool === 'Bash' && e.command === 'ls'
+      ? { result: {}, isReadOnly: true }
+      : { result: {} },
+  )
   on('model.fork', (_, e) => {
     asked.push(e.prompt)
 
@@ -94,6 +98,38 @@ test('a turn that changed nothing asks nothing', async ($, on) => {
 
   expect(asked).toHaveLength(0)
   expect((await drawnNote($)).hasButtons).toBe(false)
+})
+
+test('a Bash command that may write counts as a change', async ($, on) => {
+  const { asked, reviewed } = engine(on, NOTE)
+  await $.session.start(INTERACTIVE)
+  await $.turn.start({ text: 'do it', turnId: 't1' })
+  await $.tool.call({ tool: 'Bash', command: "sed -i '' s/a/b/ a.py" })
+  await finish($, 't1')
+  await reviewed()
+
+  expect(asked).toHaveLength(1)
+})
+
+test('a Bash command the engine held read-only asks nothing', async ($, on) => {
+  const { asked, reviewed } = engine(on, NOTE)
+  await $.session.start(INTERACTIVE)
+  await $.turn.start({ text: 'look', turnId: 't1' })
+  await $.tool.call({ tool: 'Bash', command: 'ls' })
+  await finish($, 't1')
+  await reviewed()
+
+  expect(asked).toHaveLength(0)
+})
+
+test('a refused edit asks nothing', async ($, on) => {
+  on('tool.call', { tool: 'Edit' }, () => ({ deny: 'not here' }))
+  const { asked, reviewed } = engine(on, NOTE)
+  await $.session.start(INTERACTIVE)
+  await editingTurn($, 't1')
+  await reviewed()
+
+  expect(asked).toHaveLength(0)
 })
 
 test('a headless run asks nothing', async ($, on) => {

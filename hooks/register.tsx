@@ -18,7 +18,7 @@ The bar is high, and most turns deserve no note. Speak up only when acting on it
 
 Reply with exactly NONE, or with one note of at most two plain sentences, written to the user in the language they write in. Name the specific thing that is more complex than needed and the specific simpler alternative (the function, feature or approach by name). No preamble, no formatting, no hedging, no praise.`
 
-const WRITES = ['Edit', 'Write', 'NotebookEdit'] as const
+const MAY_WRITE = ['Edit', 'Write', 'NotebookEdit', 'Bash'] as const
 const NOTE_LIMIT = 500
 const TOLD_KEPT = 20
 
@@ -58,7 +58,7 @@ const ask = async ($: EngineInterface, signal: AbortSignal) => {
 
 export const register: Register = on => {
   let isInteractive = false
-  let hasChangedFiles = false
+  let mayHaveChangedFiles = false
   let review = new AbortController()
 
   on('session.start', ($, e, next) => {
@@ -73,16 +73,20 @@ export const register: Register = on => {
     }
 
     review.abort()
-    hasChangedFiles = false
+    mayHaveChangedFiles = false
     await update($, note, () => null)
 
     return next(e)
   })
 
-  on('tool.call', { tool: WRITES }, ($, e, next) => {
-    hasChangedFiles = true
+  on('tool.call', { tool: MAY_WRITE }, async ($, e, next) => {
+    const ran = await next(e)
 
-    return next(e)
+    if (ran.deny === undefined && ran.isReadOnly !== true) {
+      mayHaveChangedFiles = true
+    }
+
+    return ran
   })
 
   on('turn.complete', async ($, e, next) => {
@@ -91,7 +95,7 @@ export const register: Register = on => {
       e.agentId === undefined &&
       e.reason === 'answer' &&
       isInteractive &&
-      hasChangedFiles
+      mayHaveChangedFiles
 
     if (isWorthAsking) {
       review = new AbortController()
