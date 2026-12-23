@@ -1,0 +1,6 @@
+{
+  "name": "you-could-simplify",
+  "version": "0.1.0",
+  "description": "After a turn that changed files, asks a fork of the session whether the work is more complex than the request needs, and tells you above the prompt when it is.",
+  "types": "./types/index.d.ts"
+}
