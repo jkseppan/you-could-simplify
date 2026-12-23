@@ -1,0 +1,5 @@
+{
+  "name": "you-could-simplify",
+  "owner": { "name": "Jouni Seppänen" },
+  "plugins": [{ "name": "you-could-simplify", "source": "./" }]
+}
