@@ -158,7 +158,30 @@ test('Tell Claude puts the note in the prompt box', async ($, on) => {
   const band = await $.ui.mount(BAND)
   await band.press({ key: 'tell' })
 
-  expect(filled).toEqual([`Simplify this: ${NOTE}`])
+  expect(filled).toEqual([
+    `A side reviewer wrote this about the last turn:\n> ${NOTE}\n\n`,
+  ])
   expect(await band.find({ type: 'Button' })).toBeUndefined()
+  await band.unmount()
+})
+
+test('every line of a note is quoted', async ($, on) => {
+  const { reviewed } = engine(on, 'The cache is unused.\nDrop cache.py.')
+  const filled: string[] = []
+  on('prompt.fill', (_, e) => {
+    filled.push(e.text)
+
+    return { isFilled: true, text: e.text, cursor: e.text.length }
+  })
+  await $.session.start(INTERACTIVE)
+  await editingTurn($, 't1')
+  await reviewed()
+
+  const band = await $.ui.mount(BAND)
+  await band.press({ key: 'tell' })
+
+  expect(filled).toEqual([
+    'A side reviewer wrote this about the last turn:\n> The cache is unused.\n> Drop cache.py.\n\n',
+  ])
   await band.unmount()
 })

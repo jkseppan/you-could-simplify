@@ -24,7 +24,13 @@ It answers with a note of at most two sentences, or stays silent. The bar is set
 
 ## Using the note
 
-- **Tell Claude** (`t`) appends `Simplify this: <note>` to your prompt box, for you to edit or send.
+- **Tell Claude** (`t`) appends the note to your prompt box as a quote, with a line saying where it came from, so you can add your own comment under it before sending:
+
+  ```
+  A side reviewer wrote this about the last turn:
+  > parity.py wraps a one-line check in an abstract base class, a factory and a config file. …
+  ```
+
 - **Dismiss** (`d`) removes the note.
 
 The hotkeys work while the row above the prompt has the keyboard: click it, or press ctrl+x tab. The note also clears when the next turn starts, and the reviewer is told what it has already said in the session so that it does not repeat itself.

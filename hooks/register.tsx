@@ -22,6 +22,12 @@ const WRITES = ['Edit', 'Write', 'NotebookEdit'] as const
 const NOTE_LIMIT = 500
 const TOLD_KEPT = 20
 
+const quoted = (text: string) =>
+  `A side reviewer wrote this about the last turn:\n${text
+    .split('\n')
+    .map(line => `> ${line}`)
+    .join('\n')}\n\n`
+
 const ask = async ($: EngineInterface, signal: AbortSignal) => {
   const earlier = await read($, told)
   const prompt =
@@ -121,7 +127,7 @@ export const register: Register = on => {
             hotkey="t"
             onPress={async () => {
               const { isFilled } = await $.prompt.fill({
-                text: `Simplify this: ${text}`,
+                text: quoted(text),
                 mode: 'append',
               })
 
