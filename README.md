@@ -88,6 +88,11 @@ claude plugin validate .   # checks the manifest, the hooks module and the state
 
 Written against Claude Code 2.1.356.
 
+## Inspiration
+
+- [ponytail](https://github.com/DietrichGebert/ponytail), a plugin that has Claude take the simplest solution that works. The list of what the reviewer looks for follows ponytail's ladder and rules: does this need to exist, does the standard library, the platform or an installed dependency already do it, is this an abstraction nobody asked for. Where ponytail changes how Claude writes the code, this mod only tells you, and leaves the decision and the code to you.
+- "You should know", a plugin built into Claude Code, which asks a fork of the session after a turn what you may have missed. This mod borrows that mechanism, and the way a note is handed to Claude as a quote for you to comment on.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
